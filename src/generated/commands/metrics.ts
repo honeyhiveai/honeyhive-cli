@@ -104,6 +104,10 @@ export function metricsCommand(): Command {
       ]),
     )
     .option('--criteria <value>', 'criteria (required)')
+    .option(
+      '--project-id <value>',
+      'The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.',
+    )
     .option('--description <value>', 'description')
     .addOption(
       new Option('--return-type <value>', 'return_type').choices([
@@ -148,6 +152,7 @@ export function metricsCommand(): Command {
     )
     .action(async (opts: Record<string, unknown>, command: Command) => {
       const FIELD_FLAG_PAIRS = [
+        ['--project-id', 'projectId'],
         ['--name', 'name'],
         ['--type', 'type'],
         ['--criteria', 'criteria'],
@@ -169,6 +174,10 @@ export function metricsCommand(): Command {
       const FILE_SCHEMA_JSON = `{
   "type": "object",
   "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key."
+    },
     "name": {
       "type": "string"
     },
@@ -397,6 +406,7 @@ export function metricsCommand(): Command {
   "additionalProperties": false
 }`;
       const KEBAB_TO_SPEC = {
+        'project-id': 'project_id',
         name: 'name',
         type: 'type',
         criteria: 'criteria',
@@ -445,6 +455,7 @@ export function metricsCommand(): Command {
           ['--criteria', 'criteria'],
         ]);
         request = {
+          ...(opts.projectId !== undefined && { project_id: opts.projectId }),
           name: opts.name,
           type: opts.type,
           criteria: opts.criteria,
@@ -464,7 +475,7 @@ export function metricsCommand(): Command {
           ...(opts.filters !== undefined && { filters: parseJson(opts.filters) }),
         } as Parameters<typeof client.metrics.create>[0];
       }
-      const result = await client.metrics.create(request);
+      const result = await client.metrics.create(request, {});
       if (result !== undefined) {
         process.stdout.write(JSON.stringify(result, null, 2) + '\n');
       }
@@ -474,6 +485,10 @@ export function metricsCommand(): Command {
     .command('update')
     .description('Update an existing metric')
     .option('--metric-id <value>', 'The unique identifier of the metric to update (required)')
+    .option(
+      '--project-id <value>',
+      'The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.',
+    )
     .option('--name <value>', 'name')
     .addOption(
       new Option('--type <value>', 'type').choices(['PYTHON', 'LLM', 'HUMAN', 'COMPOSITE']),
@@ -523,6 +538,7 @@ export function metricsCommand(): Command {
     )
     .action(async (opts: Record<string, unknown>, command: Command) => {
       const FIELD_FLAG_PAIRS = [
+        ['--project-id', 'projectId'],
         ['--metric-id', 'metricId'],
         ['--name', 'name'],
         ['--type', 'type'],
@@ -545,6 +561,10 @@ export function metricsCommand(): Command {
       const FILE_SCHEMA_JSON = `{
   "type": "object",
   "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key."
+    },
     "metric_id": {
       "type": "string",
       "description": "The unique identifier of the metric to update"
@@ -757,6 +777,7 @@ export function metricsCommand(): Command {
   "additionalProperties": false
 }`;
       const KEBAB_TO_SPEC = {
+        'project-id': 'project_id',
         'metric-id': 'metric_id',
         name: 'name',
         type: 'type',
@@ -802,6 +823,7 @@ export function metricsCommand(): Command {
       } else {
         assertRequiredFields(opts, [['--metric-id', 'metricId']]);
         request = {
+          ...(opts.projectId !== undefined && { project_id: opts.projectId }),
           metric_id: opts.metricId,
           ...(opts.name !== undefined && { name: opts.name }),
           ...(opts.type !== undefined && { type: opts.type }),
@@ -822,7 +844,7 @@ export function metricsCommand(): Command {
           ...(opts.filters !== undefined && { filters: parseJson(opts.filters) }),
         } as Parameters<typeof client.metrics.update>[0];
       }
-      const result = await client.metrics.update(request);
+      const result = await client.metrics.update(request, {});
       if (result !== undefined) {
         process.stdout.write(JSON.stringify(result, null, 2) + '\n');
       }
@@ -832,6 +854,10 @@ export function metricsCommand(): Command {
     .command('delete')
     .description('Delete a metric')
     .option('--metric-id <value>', 'The unique identifier of the metric to delete (required)')
+    .option(
+      '--project-id <value>',
+      'The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.',
+    )
     .option(
       '--show-file-schema',
       'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.',
@@ -845,10 +871,17 @@ export function metricsCommand(): Command {
       'Read all arguments from a JSON-C or YAML file (.json/.jsonc/.yaml/.yml). Cannot be combined with other command-specific flags.',
     )
     .action(async (opts: Record<string, unknown>, command: Command) => {
-      const FIELD_FLAG_PAIRS = [['--metric-id', 'metricId']] as const;
+      const FIELD_FLAG_PAIRS = [
+        ['--project-id', 'projectId'],
+        ['--metric-id', 'metricId'],
+      ] as const;
       const FILE_SCHEMA_JSON = `{
   "type": "object",
   "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key."
+    },
     "metric_id": {
       "type": "string",
       "description": "The unique identifier of the metric to delete"
@@ -860,6 +893,7 @@ export function metricsCommand(): Command {
   "additionalProperties": false
 }`;
       const KEBAB_TO_SPEC = {
+        'project-id': 'project_id',
         'metric-id': 'metric_id',
       } as const;
       if (
@@ -878,10 +912,11 @@ export function metricsCommand(): Command {
       } else {
         assertRequiredFields(opts, [['--metric-id', 'metricId']]);
         request = {
+          ...(opts.projectId !== undefined && { project_id: opts.projectId }),
           metric_id: opts.metricId,
         } as Parameters<typeof client.metrics.delete>[0];
       }
-      const result = await client.metrics.delete(request);
+      const result = await client.metrics.delete(request, {});
       if (result !== undefined) {
         process.stdout.write(JSON.stringify(result, null, 2) + '\n');
       }
@@ -892,6 +927,10 @@ export function metricsCommand(): Command {
     .description('Run a metric evaluation')
     .option('--metric <json>', 'metric (required)')
     .option('--event <json>', 'event (required)')
+    .option(
+      '--project-id <value>',
+      'The unique identifier of the project whose workspace runs the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.',
+    )
     .option(
       '--show-file-schema',
       'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.',
@@ -906,12 +945,17 @@ export function metricsCommand(): Command {
     )
     .action(async (opts: Record<string, unknown>, command: Command) => {
       const FIELD_FLAG_PAIRS = [
+        ['--project-id', 'projectId'],
         ['--metric', 'metric'],
         ['--event', 'event'],
       ] as const;
       const FILE_SCHEMA_JSON = `{
   "type": "object",
   "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project whose workspace runs the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key."
+    },
     "metric": {
       "type": "object",
       "properties": {
@@ -1160,7 +1204,7 @@ export function metricsCommand(): Command {
         "workspace_id": {
           "type": "string",
           "deprecated": true,
-          "description": "Deprecated: ignored. The workspace whose provider credentials run the metric is derived from the caller’s authenticated scope."
+          "description": "Deprecated: ignored. The metric runs with the provider credentials of the workspace that contains the request’s project."
         },
         "feedback": {
           "type": "object",
@@ -1178,6 +1222,7 @@ export function metricsCommand(): Command {
   "additionalProperties": false
 }`;
       const KEBAB_TO_SPEC = {
+        'project-id': 'project_id',
         metric: 'metric',
         event: 'event',
       } as const;
@@ -1200,11 +1245,12 @@ export function metricsCommand(): Command {
           ['--event', 'event'],
         ]);
         request = {
+          ...(opts.projectId !== undefined && { project_id: opts.projectId }),
           metric: parseJson(opts.metric),
           event: parseJson(opts.event),
         } as Parameters<typeof client.metrics.run>[0];
       }
-      const result = await client.metrics.run(request);
+      const result = await client.metrics.run(request, {});
       if (result !== undefined) {
         process.stdout.write(JSON.stringify(result, null, 2) + '\n');
       }

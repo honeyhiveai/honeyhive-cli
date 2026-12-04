@@ -1,5 +1,19 @@
 # CLI Changelog
 
+## [1.12.0] - 2026-12-03
+
+### What's New
+- Added `retention-policies` commands for data retention policies: `get-org`, `replace-org`, `delete-org`, `get-workspace`, `replace-workspace`, `delete-workspace`, `get-project`, `replace-project`, and `delete-project`. Each `replace-*` command takes `--max-age-days` (sessions outside experiment runs) and `--experiment-max-age-days` (experiment runs), from 1 to 3650, or `null` to keep that data indefinitely. These commands use a control plane API key (`--control-plane-api-key` / `HH_CONTROL_PLANE_API_KEY`).
+- Added dataset versioning commands: `datasets list-versions`, `get-version`, `update-version` (sets or clears a version label), and `list-version-datapoints`. Also added `datasets remove-datapoints`, which removes up to 1000 datapoints from a dataset in one call. All of these commands take `--project-id` and `--dataset-id`.
+- Added `--dataset-version` to `experiments list` to filter runs by the dataset version they evaluated, and to `experiments create` to pin a run to a dataset version. Both require `--dataset-id`. When you create a run without `--dataset-version`, the run uses the dataset's latest version.
+- Added `--project-id` to `metrics create`, `update`, `delete`, and `run`, and to `metric-versions list`, `create`, and `deploy`. With `--project-id`, the command calls the project-scoped route and authenticates with a data plane API key (`--data-plane-api-key` / `HH_DATA_PLANE_API_KEY`). Without it, the command calls the legacy route with the classic API key, the same as before.
+- Added `--published` / `--no-published` and `--type` (`python`, `llm`, or `human`) to `evaluators list`.
+- Human evaluator definitions passed to `evaluators create` and `evaluators replace` now accept a `score_form`, which sets the input reviewers use to score: radio buttons, a dropdown, text, a number, stars, a slider, or a JSON editor.
+- Added `--evaluations` to the `events` commands that create and update events. It takes a JSON object of evaluation scores keyed by evaluator slug.
+
+### Compatibility & Deprecations
+- Calling `metrics create`, `update`, `delete`, or `run`, or `metric-versions list`, `create`, or `deploy` without `--project-id` is deprecated. `--project-id` becomes required in the next major version. Pass it with a data plane API key.
+
 ## [1.11.0] - 2026-11-25
 
 ### What's New

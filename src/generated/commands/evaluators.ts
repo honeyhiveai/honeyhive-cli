@@ -1,6 +1,6 @@
 // AUTO-GENERATED — do not edit manually. Run `pnpm turbo run generate` to regenerate.
 
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 
 import {
   assertNoOtherFlags,
@@ -28,6 +28,20 @@ export function evaluatorsCommand(): Command {
     )
     .option('--limit <value>', 'Maximum number of evaluators or versions per page.')
     .option(
+      '--published',
+      'Use the published definition and exclude unpublished evaluators when true.',
+    )
+    .option(
+      '--no-published',
+      'Use the published definition and exclude unpublished evaluators when true.',
+    )
+    .addOption(
+      new Option(
+        '--type <value>',
+        'Filter by the type of the definition selected by published.',
+      ).choices(['python', 'llm', 'human']),
+    )
+    .option(
       '--show-file-schema',
       'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.',
     )
@@ -44,6 +58,9 @@ export function evaluatorsCommand(): Command {
         ['--project-id', 'projectId'],
         ['--page', 'page'],
         ['--limit', 'limit'],
+        ['--published', 'published'],
+        ['--no-published', 'published'],
+        ['--type', 'type'],
       ] as const;
       const FILE_SCHEMA_JSON = `{
   "type": "object",
@@ -59,6 +76,19 @@ export function evaluatorsCommand(): Command {
     "limit": {
       "type": "number",
       "description": "Maximum number of evaluators or versions per page."
+    },
+    "published": {
+      "type": "boolean",
+      "description": "Use the published definition and exclude unpublished evaluators when true."
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "python",
+        "llm",
+        "human"
+      ],
+      "description": "Filter by the type of the definition selected by published."
     }
   },
   "required": [
@@ -70,6 +100,8 @@ export function evaluatorsCommand(): Command {
         'project-id': 'project_id',
         page: 'page',
         limit: 'limit',
+        published: 'published',
+        type: 'type',
       } as const;
       if (
         handleSchemaIntrospection(opts, FILE_SCHEMA_JSON, KEBAB_TO_SPEC, [
@@ -90,6 +122,8 @@ export function evaluatorsCommand(): Command {
           project_id: opts.projectId,
           ...(opts.page !== undefined && { page: parseNumber(opts.page) }),
           ...(opts.limit !== undefined && { limit: parseNumber(opts.limit) }),
+          ...(opts.published !== undefined && { published: opts.published }),
+          ...(opts.type !== undefined && { type: opts.type }),
         } as Parameters<typeof client.evaluators.list>[0];
       }
       const result = await client.evaluators.list(request);
@@ -2661,6 +2695,186 @@ export function evaluatorsCommand(): Command {
                   "required": [
                     "field",
                     "criteria"
+                  ],
+                  "additionalProperties": false
+                },
+                "score_form": {
+                  "type": "object",
+                  "properties": {
+                    "input": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "boolean"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "radio"
+                            },
+                            "true_label": {
+                              "type": "string",
+                              "description": "Label for true. Defaults to Yes and must differ from the label for false."
+                            },
+                            "false_label": {
+                              "type": "string",
+                              "description": "Label for false. Defaults to No and must differ from the label for true."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Thumbs up or thumbs down input for a boolean score."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "categorical"
+                            },
+                            "control": {
+                              "type": "string",
+                              "enum": [
+                                "select",
+                                "radio"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Dropdown or radio buttons for choosing a category from the score schema."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "string"
+                            },
+                            "control": {
+                              "type": "string",
+                              "enum": [
+                                "text",
+                                "textarea"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Single-line or multiline text input for a string score."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "numeric"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "number"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Number input for a numeric score."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "numeric"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "stars"
+                            },
+                            "count": {
+                              "type": "number",
+                              "description": "Number of stars in the rating control."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control",
+                            "count"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Star rating input for a numeric score."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "numeric"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "slider"
+                            },
+                            "min": {
+                              "type": "number",
+                              "description": "Lowest selectable score. Must be less than the maximum."
+                            },
+                            "max": {
+                              "type": "number",
+                              "description": "Highest selectable score. Must be greater than the minimum."
+                            },
+                            "step": {
+                              "type": "number",
+                              "description": "Positive increment that divides the range evenly."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control",
+                            "min",
+                            "max",
+                            "step"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Slider for a numeric score. Integer scores require whole-number bounds and step."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "generic"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "json"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "JSON editor for entering a score that conforms to a custom score schema."
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "input"
                   ],
                   "additionalProperties": false
                 }
@@ -5385,6 +5599,186 @@ export function evaluatorsCommand(): Command {
                   "required": [
                     "field",
                     "criteria"
+                  ],
+                  "additionalProperties": false
+                },
+                "score_form": {
+                  "type": "object",
+                  "properties": {
+                    "input": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "boolean"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "radio"
+                            },
+                            "true_label": {
+                              "type": "string",
+                              "description": "Label for true. Defaults to Yes and must differ from the label for false."
+                            },
+                            "false_label": {
+                              "type": "string",
+                              "description": "Label for false. Defaults to No and must differ from the label for true."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Thumbs up or thumbs down input for a boolean score."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "categorical"
+                            },
+                            "control": {
+                              "type": "string",
+                              "enum": [
+                                "select",
+                                "radio"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Dropdown or radio buttons for choosing a category from the score schema."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "string"
+                            },
+                            "control": {
+                              "type": "string",
+                              "enum": [
+                                "text",
+                                "textarea"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Single-line or multiline text input for a string score."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "numeric"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "number"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Number input for a numeric score."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "numeric"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "stars"
+                            },
+                            "count": {
+                              "type": "number",
+                              "description": "Number of stars in the rating control."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control",
+                            "count"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Star rating input for a numeric score."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "numeric"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "slider"
+                            },
+                            "min": {
+                              "type": "number",
+                              "description": "Lowest selectable score. Must be less than the maximum."
+                            },
+                            "max": {
+                              "type": "number",
+                              "description": "Highest selectable score. Must be greater than the minimum."
+                            },
+                            "step": {
+                              "type": "number",
+                              "description": "Positive increment that divides the range evenly."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control",
+                            "min",
+                            "max",
+                            "step"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Slider for a numeric score. Integer scores require whole-number bounds and step."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "generic"
+                            },
+                            "control": {
+                              "type": "string",
+                              "const": "json"
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "control"
+                          ],
+                          "additionalProperties": false,
+                          "description": "JSON editor for entering a score that conforms to a custom score schema."
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "input"
                   ],
                   "additionalProperties": false
                 }

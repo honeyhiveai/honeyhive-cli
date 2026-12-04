@@ -41,6 +41,7 @@ export function eventsCommand(): Command {
     .option('--metadata <json>', 'Arbitrary metadata for the event')
     .option('--feedback <json>', 'Feedback data associated with the event')
     .option('--metrics <json>', 'Metric values computed for the event')
+    .option('--evaluations <json>', 'Evaluation scores for the event, keyed by evaluator slug')
     .option('--user-properties <json>', 'User properties associated with the event')
     .option(
       '--show-file-schema',
@@ -74,6 +75,7 @@ export function eventsCommand(): Command {
         ['--metadata', 'metadata'],
         ['--feedback', 'feedback'],
         ['--metrics', 'metrics'],
+        ['--evaluations', 'evaluations'],
         ['--user-properties', 'userProperties'],
       ] as const;
       const FILE_SCHEMA_JSON = `{
@@ -169,6 +171,11 @@ export function eventsCommand(): Command {
       "additionalProperties": {},
       "description": "Metric values computed for the event"
     },
+    "evaluations": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Evaluation scores for the event, keyed by evaluator slug"
+    },
     "user_properties": {
       "type": "object",
       "additionalProperties": {},
@@ -200,6 +207,7 @@ export function eventsCommand(): Command {
         metadata: 'metadata',
         feedback: 'feedback',
         metrics: 'metrics',
+        evaluations: 'evaluations',
         'user-properties': 'user_properties',
       } as const;
       if (
@@ -239,6 +247,7 @@ export function eventsCommand(): Command {
           ...(opts.metadata !== undefined && { metadata: parseJson(opts.metadata) }),
           ...(opts.feedback !== undefined && { feedback: parseJson(opts.feedback) }),
           ...(opts.metrics !== undefined && { metrics: parseJson(opts.metrics) }),
+          ...(opts.evaluations !== undefined && { evaluations: parseJson(opts.evaluations) }),
           ...(opts.userProperties !== undefined && {
             user_properties: parseJson(opts.userProperties),
           }),
@@ -342,6 +351,10 @@ Examples:
     .option('--feedback <json>', 'Feedback fields to merge into the event')
     .option('--metrics <json>', 'Metric values to merge into the event')
     .option(
+      '--evaluations <json>',
+      'Evaluation scores to merge into the event, keyed by evaluator slug',
+    )
+    .option(
       '--outputs <json>',
       'Output object to replace on the event. Must be an object or null; null preserves the existing outputs. Non-object values (strings, arrays, scalars) are rejected.',
     )
@@ -371,6 +384,7 @@ Examples:
         ['--metadata', 'metadata'],
         ['--feedback', 'feedback'],
         ['--metrics', 'metrics'],
+        ['--evaluations', 'evaluations'],
         ['--outputs', 'outputs'],
         ['--config', 'config'],
         ['--user-properties', 'userProperties'],
@@ -399,6 +413,11 @@ Examples:
       "type": "object",
       "additionalProperties": {},
       "description": "Metric values to merge into the event"
+    },
+    "evaluations": {
+      "type": "object",
+      "additionalProperties": {},
+      "description": "Evaluation scores to merge into the event, keyed by evaluator slug"
     },
     "outputs": {
       "anyOf": [
@@ -448,6 +467,7 @@ Examples:
         metadata: 'metadata',
         feedback: 'feedback',
         metrics: 'metrics',
+        evaluations: 'evaluations',
         outputs: 'outputs',
         config: 'config',
         'user-properties': 'user_properties',
@@ -475,6 +495,7 @@ Examples:
           ...(opts.metadata !== undefined && { metadata: parseJson(opts.metadata) }),
           ...(opts.feedback !== undefined && { feedback: parseJson(opts.feedback) }),
           ...(opts.metrics !== undefined && { metrics: parseJson(opts.metrics) }),
+          ...(opts.evaluations !== undefined && { evaluations: parseJson(opts.evaluations) }),
           ...(opts.outputs !== undefined && { outputs: parseJson(opts.outputs) }),
           ...(opts.config !== undefined && { config: parseJson(opts.config) }),
           ...(opts.userProperties !== undefined && {
@@ -827,6 +848,11 @@ Examples:
             "type": "object",
             "additionalProperties": {},
             "description": "Metric values computed for the event"
+          },
+          "evaluations": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Evaluation scores for the event, keyed by evaluator slug"
           },
           "user_properties": {
             "type": "object",

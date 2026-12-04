@@ -23,6 +23,10 @@ export function experimentsCommand(): Command {
       'The unique identifier of the project whose runs are listed. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.',
     )
     .option('--dataset-id <value>', 'Filter by dataset ID')
+    .option(
+      '--dataset-version <value>',
+      'Filter by the dataset version the runs evaluated. Requires dataset_id.',
+    )
     .option('--page <value>', 'Page number for pagination')
     .option('--limit <value>', 'Number of results per page')
     .option('--run-ids <json>', 'List of specific run IDs to fetch')
@@ -62,6 +66,7 @@ export function experimentsCommand(): Command {
       const FIELD_FLAG_PAIRS = [
         ['--project-id', 'projectId'],
         ['--dataset-id', 'datasetId'],
+        ['--dataset-version', 'datasetVersion'],
         ['--page', 'page'],
         ['--limit', 'limit'],
         ['--run-ids', 'runIds'],
@@ -81,6 +86,10 @@ export function experimentsCommand(): Command {
     "dataset_id": {
       "type": "string",
       "description": "Filter by dataset ID"
+    },
+    "dataset_version": {
+      "type": "number",
+      "description": "Filter by the dataset version the runs evaluated. Requires dataset_id."
     },
     "page": {
       "type": "number",
@@ -162,6 +171,7 @@ export function experimentsCommand(): Command {
       const KEBAB_TO_SPEC = {
         'project-id': 'project_id',
         'dataset-id': 'dataset_id',
+        'dataset-version': 'dataset_version',
         page: 'page',
         limit: 'limit',
         'run-ids': 'run_ids',
@@ -190,6 +200,9 @@ export function experimentsCommand(): Command {
         request = {
           ...(opts.projectId !== undefined && { project_id: opts.projectId }),
           ...(opts.datasetId !== undefined && { dataset_id: opts.datasetId }),
+          ...(opts.datasetVersion !== undefined && {
+            dataset_version: parseNumber(opts.datasetVersion),
+          }),
           ...(opts.page !== undefined && { page: parseNumber(opts.page) }),
           ...(opts.limit !== undefined && { limit: parseNumber(opts.limit) }),
           ...(opts.runIds !== undefined && { run_ids: parseJson(opts.runIds) }),
@@ -231,6 +244,10 @@ export function experimentsCommand(): Command {
     .option('--metadata <json>', 'metadata')
     .option('--results <json>', 'results')
     .option('--dataset-id <value>', 'dataset_id')
+    .option(
+      '--dataset-version <value>',
+      "Version of dataset_id the run evaluates. Defaults to the dataset's latest version when the run is created. Requires dataset_id, and must be a version the dataset has.",
+    )
     .option('--event-ids <json>', 'event_ids')
     .option('--configuration <json>', 'configuration')
     .option('--evaluators <json>', 'evaluators')
@@ -259,6 +276,7 @@ export function experimentsCommand(): Command {
         ['--metadata', 'metadata'],
         ['--results', 'results'],
         ['--dataset-id', 'datasetId'],
+        ['--dataset-version', 'datasetVersion'],
         ['--event-ids', 'eventIds'],
         ['--configuration', 'configuration'],
         ['--evaluators', 'evaluators'],
@@ -308,6 +326,10 @@ export function experimentsCommand(): Command {
         "string",
         "null"
       ]
+    },
+    "dataset_version": {
+      "type": "number",
+      "description": "Version of dataset_id the run evaluates. Defaults to the dataset's latest version when the run is created. Requires dataset_id, and must be a version the dataset has."
     },
     "event_ids": {
       "type": "array",
@@ -366,6 +388,7 @@ export function experimentsCommand(): Command {
         metadata: 'metadata',
         results: 'results',
         'dataset-id': 'dataset_id',
+        'dataset-version': 'dataset_version',
         'event-ids': 'event_ids',
         configuration: 'configuration',
         evaluators: 'evaluators',
@@ -398,6 +421,9 @@ export function experimentsCommand(): Command {
           ...(opts.metadata !== undefined && { metadata: parseJson(opts.metadata) }),
           ...(opts.results !== undefined && { results: parseJson(opts.results) }),
           ...(opts.datasetId !== undefined && { dataset_id: opts.datasetId }),
+          ...(opts.datasetVersion !== undefined && {
+            dataset_version: parseNumber(opts.datasetVersion),
+          }),
           ...(opts.eventIds !== undefined && { event_ids: parseJson(opts.eventIds) }),
           ...(opts.configuration !== undefined && { configuration: parseJson(opts.configuration) }),
           ...(opts.evaluators !== undefined && { evaluators: parseJson(opts.evaluators) }),

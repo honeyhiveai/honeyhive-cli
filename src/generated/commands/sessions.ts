@@ -302,6 +302,11 @@ export function sessionsCommand(): Command {
             "additionalProperties": {},
             "description": "Metric values computed for the event"
           },
+          "evaluations": {
+            "type": "object",
+            "additionalProperties": {},
+            "description": "Evaluation scores for the event, keyed by evaluator slug"
+          },
           "user_properties": {
             "type": "object",
             "additionalProperties": {},

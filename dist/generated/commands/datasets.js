@@ -1,6 +1,6 @@
 // AUTO-GENERATED — do not edit manually. Run `pnpm turbo run generate` to regenerate.
 import { Command } from 'commander';
-import { assertNoOtherFlags, assertRequiredFields, createDataPlaneClient, handleSchemaIntrospection, parseJson, readRequestFile, } from '../../utils.js';
+import { assertNoOtherFlags, assertRequiredFields, createDataPlaneClient, handleSchemaIntrospection, parseJson, parseNumber, readRequestFile, } from '../../utils.js';
 export function datasetsCommand() {
     const cmd = new Command('datasets').description('Datasets commands');
     cmd
@@ -456,6 +456,404 @@ export function datasetsCommand() {
             };
         }
         const result = await client.datasets.removeDatapoint(request, {});
+        if (result !== undefined) {
+            process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+        }
+    });
+    cmd
+        .command('remove-datapoints')
+        .description('Remove datapoints from a dataset')
+        .option('--project-id <value>', 'The unique identifier of the project that owns the dataset (required)')
+        .option('--dataset-id <value>', 'The unique identifier of the dataset (required)')
+        .option('--datapoint-ids <json>', 'Datapoints to remove from the dataset, at most 1000. An id the dataset does not hold is skipped. (required)')
+        .option('--show-file-schema', 'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.')
+        .option('--show-argument-schema <flag-name>', 'Print the JSON Schema for one argument. Pass the kebab flag name without the leading "--" (e.g. "dataset-id", not "--dataset-id"). Cannot be combined with other command-specific flags.')
+        .option('-f, --filename <path>', 'Read all arguments from a JSON-C or YAML file (.json/.jsonc/.yaml/.yml). Cannot be combined with other command-specific flags.')
+        .action(async (opts, command) => {
+        const FIELD_FLAG_PAIRS = [
+            ['--project-id', 'projectId'],
+            ['--dataset-id', 'datasetId'],
+            ['--datapoint-ids', 'datapointIds'],
+        ];
+        const FILE_SCHEMA_JSON = `{
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the dataset"
+    },
+    "dataset_id": {
+      "type": "string",
+      "description": "The unique identifier of the dataset"
+    },
+    "datapoint_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Datapoints to remove from the dataset, at most 1000. An id the dataset does not hold is skipped."
+    }
+  },
+  "required": [
+    "project_id",
+    "dataset_id",
+    "datapoint_ids"
+  ],
+  "additionalProperties": false
+}`;
+        const KEBAB_TO_SPEC = {
+            'project-id': 'project_id',
+            'dataset-id': 'dataset_id',
+            'datapoint-ids': 'datapoint_ids',
+        };
+        if (handleSchemaIntrospection(opts, FILE_SCHEMA_JSON, KEBAB_TO_SPEC, [
+            ['--filename', 'filename'],
+            ...FIELD_FLAG_PAIRS,
+        ])) {
+            return;
+        }
+        const client = createDataPlaneClient(command);
+        let request;
+        if (opts.filename !== undefined) {
+            assertNoOtherFlags(opts, FIELD_FLAG_PAIRS, '--filename');
+            request = readRequestFile(opts.filename);
+        }
+        else {
+            assertRequiredFields(opts, [
+                ['--project-id', 'projectId'],
+                ['--dataset-id', 'datasetId'],
+                ['--datapoint-ids', 'datapointIds'],
+            ]);
+            request = {
+                project_id: opts.projectId,
+                dataset_id: opts.datasetId,
+                datapoint_ids: parseJson(opts.datapointIds),
+            };
+        }
+        const result = await client.datasets.removeDatapoints(request);
+        if (result !== undefined) {
+            process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+        }
+    });
+    cmd
+        .command('list-versions')
+        .description('List dataset versions')
+        .option('--project-id <value>', 'The unique identifier of the project that owns the dataset (required)')
+        .option('--dataset-id <value>', 'The unique identifier of the dataset (required)')
+        .option('--page <value>', 'Page number for pagination')
+        .option('--limit <value>', 'Number of results per page')
+        .option('--show-file-schema', 'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.')
+        .option('--show-argument-schema <flag-name>', 'Print the JSON Schema for one argument. Pass the kebab flag name without the leading "--" (e.g. "dataset-id", not "--dataset-id"). Cannot be combined with other command-specific flags.')
+        .option('-f, --filename <path>', 'Read all arguments from a JSON-C or YAML file (.json/.jsonc/.yaml/.yml). Cannot be combined with other command-specific flags.')
+        .action(async (opts, command) => {
+        const FIELD_FLAG_PAIRS = [
+            ['--project-id', 'projectId'],
+            ['--dataset-id', 'datasetId'],
+            ['--page', 'page'],
+            ['--limit', 'limit'],
+        ];
+        const FILE_SCHEMA_JSON = `{
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the dataset"
+    },
+    "dataset_id": {
+      "type": "string",
+      "description": "The unique identifier of the dataset"
+    },
+    "page": {
+      "type": "number",
+      "description": "Page number for pagination"
+    },
+    "limit": {
+      "type": "number",
+      "description": "Number of results per page"
+    }
+  },
+  "required": [
+    "project_id",
+    "dataset_id"
+  ],
+  "additionalProperties": false
+}`;
+        const KEBAB_TO_SPEC = {
+            'project-id': 'project_id',
+            'dataset-id': 'dataset_id',
+            page: 'page',
+            limit: 'limit',
+        };
+        if (handleSchemaIntrospection(opts, FILE_SCHEMA_JSON, KEBAB_TO_SPEC, [
+            ['--filename', 'filename'],
+            ...FIELD_FLAG_PAIRS,
+        ])) {
+            return;
+        }
+        const client = createDataPlaneClient(command);
+        let request;
+        if (opts.filename !== undefined) {
+            assertNoOtherFlags(opts, FIELD_FLAG_PAIRS, '--filename');
+            request = readRequestFile(opts.filename);
+        }
+        else {
+            assertRequiredFields(opts, [
+                ['--project-id', 'projectId'],
+                ['--dataset-id', 'datasetId'],
+            ]);
+            request = {
+                project_id: opts.projectId,
+                dataset_id: opts.datasetId,
+                ...(opts.page !== undefined && { page: parseNumber(opts.page) }),
+                ...(opts.limit !== undefined && { limit: parseNumber(opts.limit) }),
+            };
+        }
+        const result = await client.datasets.listVersions(request);
+        if (result !== undefined) {
+            process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+        }
+    });
+    cmd
+        .command('get-version')
+        .description('Get a dataset version')
+        .option('--project-id <value>', 'The unique identifier of the project that owns the dataset (required)')
+        .option('--dataset-id <value>', 'The unique identifier of the dataset (required)')
+        .option('--dataset-version <value>', 'The version number (required)')
+        .option('--show-file-schema', 'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.')
+        .option('--show-argument-schema <flag-name>', 'Print the JSON Schema for one argument. Pass the kebab flag name without the leading "--" (e.g. "dataset-id", not "--dataset-id"). Cannot be combined with other command-specific flags.')
+        .option('-f, --filename <path>', 'Read all arguments from a JSON-C or YAML file (.json/.jsonc/.yaml/.yml). Cannot be combined with other command-specific flags.')
+        .action(async (opts, command) => {
+        const FIELD_FLAG_PAIRS = [
+            ['--project-id', 'projectId'],
+            ['--dataset-id', 'datasetId'],
+            ['--dataset-version', 'datasetVersion'],
+        ];
+        const FILE_SCHEMA_JSON = `{
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the dataset"
+    },
+    "dataset_id": {
+      "type": "string",
+      "description": "The unique identifier of the dataset"
+    },
+    "dataset_version": {
+      "type": "number",
+      "description": "The version number"
+    }
+  },
+  "required": [
+    "project_id",
+    "dataset_id",
+    "dataset_version"
+  ],
+  "additionalProperties": false
+}`;
+        const KEBAB_TO_SPEC = {
+            'project-id': 'project_id',
+            'dataset-id': 'dataset_id',
+            'dataset-version': 'dataset_version',
+        };
+        if (handleSchemaIntrospection(opts, FILE_SCHEMA_JSON, KEBAB_TO_SPEC, [
+            ['--filename', 'filename'],
+            ...FIELD_FLAG_PAIRS,
+        ])) {
+            return;
+        }
+        const client = createDataPlaneClient(command);
+        let request;
+        if (opts.filename !== undefined) {
+            assertNoOtherFlags(opts, FIELD_FLAG_PAIRS, '--filename');
+            request = readRequestFile(opts.filename);
+        }
+        else {
+            assertRequiredFields(opts, [
+                ['--project-id', 'projectId'],
+                ['--dataset-id', 'datasetId'],
+                ['--dataset-version', 'datasetVersion'],
+            ]);
+            request = {
+                project_id: opts.projectId,
+                dataset_id: opts.datasetId,
+                dataset_version: opts.datasetVersion,
+            };
+        }
+        const result = await client.datasets.getVersion(request);
+        if (result !== undefined) {
+            process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+        }
+    });
+    cmd
+        .command('update-version')
+        .description('Update a dataset version')
+        .option('--project-id <value>', 'The unique identifier of the project that owns the dataset (required)')
+        .option('--dataset-id <value>', 'The unique identifier of the dataset (required)')
+        .option('--dataset-version <value>', 'The version number (required)')
+        .option('--label <value>', 'The version label: one line of 1-200 characters after trimming, with no line breaks or other control characters. Null clears it. (required)')
+        .option('--show-file-schema', 'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.')
+        .option('--show-argument-schema <flag-name>', 'Print the JSON Schema for one argument. Pass the kebab flag name without the leading "--" (e.g. "dataset-id", not "--dataset-id"). Cannot be combined with other command-specific flags.')
+        .option('-f, --filename <path>', 'Read all arguments from a JSON-C or YAML file (.json/.jsonc/.yaml/.yml). Cannot be combined with other command-specific flags.')
+        .action(async (opts, command) => {
+        const FIELD_FLAG_PAIRS = [
+            ['--project-id', 'projectId'],
+            ['--dataset-id', 'datasetId'],
+            ['--dataset-version', 'datasetVersion'],
+            ['--label', 'label'],
+        ];
+        const FILE_SCHEMA_JSON = `{
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the dataset"
+    },
+    "dataset_id": {
+      "type": "string",
+      "description": "The unique identifier of the dataset"
+    },
+    "dataset_version": {
+      "type": "number",
+      "description": "The version number"
+    },
+    "label": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The version label: one line of 1-200 characters after trimming, with no line breaks or other control characters. Null clears it."
+    }
+  },
+  "required": [
+    "project_id",
+    "dataset_id",
+    "dataset_version",
+    "label"
+  ],
+  "additionalProperties": false
+}`;
+        const KEBAB_TO_SPEC = {
+            'project-id': 'project_id',
+            'dataset-id': 'dataset_id',
+            'dataset-version': 'dataset_version',
+            label: 'label',
+        };
+        if (handleSchemaIntrospection(opts, FILE_SCHEMA_JSON, KEBAB_TO_SPEC, [
+            ['--filename', 'filename'],
+            ...FIELD_FLAG_PAIRS,
+        ])) {
+            return;
+        }
+        const client = createDataPlaneClient(command);
+        let request;
+        if (opts.filename !== undefined) {
+            assertNoOtherFlags(opts, FIELD_FLAG_PAIRS, '--filename');
+            request = readRequestFile(opts.filename);
+        }
+        else {
+            assertRequiredFields(opts, [
+                ['--project-id', 'projectId'],
+                ['--dataset-id', 'datasetId'],
+                ['--dataset-version', 'datasetVersion'],
+                ['--label', 'label'],
+            ]);
+            request = {
+                project_id: opts.projectId,
+                dataset_id: opts.datasetId,
+                dataset_version: opts.datasetVersion,
+                label: opts.label,
+            };
+        }
+        const result = await client.datasets.updateVersion(request);
+        if (result !== undefined) {
+            process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+        }
+    });
+    cmd
+        .command('list-version-datapoints')
+        .description('List the datapoints of a dataset version')
+        .option('--project-id <value>', 'The unique identifier of the project that owns the dataset (required)')
+        .option('--dataset-id <value>', 'The unique identifier of the dataset (required)')
+        .option('--dataset-version <value>', 'The version number (required)')
+        .option('--page <value>', 'Page number for pagination')
+        .option('--limit <value>', 'Number of results per page')
+        .option('--show-file-schema', 'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.')
+        .option('--show-argument-schema <flag-name>', 'Print the JSON Schema for one argument. Pass the kebab flag name without the leading "--" (e.g. "dataset-id", not "--dataset-id"). Cannot be combined with other command-specific flags.')
+        .option('-f, --filename <path>', 'Read all arguments from a JSON-C or YAML file (.json/.jsonc/.yaml/.yml). Cannot be combined with other command-specific flags.')
+        .action(async (opts, command) => {
+        const FIELD_FLAG_PAIRS = [
+            ['--project-id', 'projectId'],
+            ['--dataset-id', 'datasetId'],
+            ['--dataset-version', 'datasetVersion'],
+            ['--page', 'page'],
+            ['--limit', 'limit'],
+        ];
+        const FILE_SCHEMA_JSON = `{
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the dataset"
+    },
+    "dataset_id": {
+      "type": "string",
+      "description": "The unique identifier of the dataset"
+    },
+    "dataset_version": {
+      "type": "number",
+      "description": "The version number"
+    },
+    "page": {
+      "type": "number",
+      "description": "Page number for pagination"
+    },
+    "limit": {
+      "type": "number",
+      "description": "Number of results per page"
+    }
+  },
+  "required": [
+    "project_id",
+    "dataset_id",
+    "dataset_version"
+  ],
+  "additionalProperties": false
+}`;
+        const KEBAB_TO_SPEC = {
+            'project-id': 'project_id',
+            'dataset-id': 'dataset_id',
+            'dataset-version': 'dataset_version',
+            page: 'page',
+            limit: 'limit',
+        };
+        if (handleSchemaIntrospection(opts, FILE_SCHEMA_JSON, KEBAB_TO_SPEC, [
+            ['--filename', 'filename'],
+            ...FIELD_FLAG_PAIRS,
+        ])) {
+            return;
+        }
+        const client = createDataPlaneClient(command);
+        let request;
+        if (opts.filename !== undefined) {
+            assertNoOtherFlags(opts, FIELD_FLAG_PAIRS, '--filename');
+            request = readRequestFile(opts.filename);
+        }
+        else {
+            assertRequiredFields(opts, [
+                ['--project-id', 'projectId'],
+                ['--dataset-id', 'datasetId'],
+                ['--dataset-version', 'datasetVersion'],
+            ]);
+            request = {
+                project_id: opts.projectId,
+                dataset_id: opts.datasetId,
+                dataset_version: opts.datasetVersion,
+                ...(opts.page !== undefined && { page: parseNumber(opts.page) }),
+                ...(opts.limit !== undefined && { limit: parseNumber(opts.limit) }),
+            };
+        }
+        const result = await client.datasets.listVersionDatapoints(request);
         if (result !== undefined) {
             process.stdout.write(JSON.stringify(result, null, 2) + '\n');
         }

@@ -15,6 +15,7 @@ import { orgTemplatesCommand } from './org-templates.js';
 import { orgsCommand } from './orgs.js';
 import { projectMembersCommand } from './project-members.js';
 import { projectsCommand } from './projects.js';
+import { retentionPoliciesCommand } from './retention-policies.js';
 import { rolesCommand } from './roles.js';
 import { sessionsCommand } from './sessions.js';
 import { usageCommand } from './usage.js';
@@ -34,6 +35,7 @@ export function registerCommands(program) {
     program.addCommand(datapointsCommand());
     program.addCommand(datasetsCommand());
     program.addCommand(experimentsCommand());
+    program.addCommand(retentionPoliciesCommand());
     program.addCommand(alertsCommand());
     program.addCommand(workspacesCommand());
     program.addCommand(projectsCommand());

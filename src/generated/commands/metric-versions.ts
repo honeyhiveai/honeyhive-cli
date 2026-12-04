@@ -22,6 +22,10 @@ export function metricVersionsCommand(): Command {
       'The unique identifier of the metric whose versions are being listed (required)',
     )
     .option(
+      '--project-id <value>',
+      'The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.',
+    )
+    .option(
       '--show-file-schema',
       'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.',
     )
@@ -34,10 +38,17 @@ export function metricVersionsCommand(): Command {
       'Read all arguments from a JSON-C or YAML file (.json/.jsonc/.yaml/.yml). Cannot be combined with other command-specific flags.',
     )
     .action(async (opts: Record<string, unknown>, command: Command) => {
-      const FIELD_FLAG_PAIRS = [['--metric-id', 'metricId']] as const;
+      const FIELD_FLAG_PAIRS = [
+        ['--project-id', 'projectId'],
+        ['--metric-id', 'metricId'],
+      ] as const;
       const FILE_SCHEMA_JSON = `{
   "type": "object",
   "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key."
+    },
     "metric_id": {
       "type": "string",
       "description": "The unique identifier of the metric whose versions are being listed"
@@ -49,6 +60,7 @@ export function metricVersionsCommand(): Command {
   "additionalProperties": false
 }`;
       const KEBAB_TO_SPEC = {
+        'project-id': 'project_id',
         'metric-id': 'metric_id',
       } as const;
       if (
@@ -69,10 +81,11 @@ export function metricVersionsCommand(): Command {
       } else {
         assertRequiredFields(opts, [['--metric-id', 'metricId']]);
         request = {
+          ...(opts.projectId !== undefined && { project_id: opts.projectId }),
           metric_id: opts.metricId,
         } as Parameters<typeof client.metricVersions.list>[0];
       }
-      const result = await client.metricVersions.list(request);
+      const result = await client.metricVersions.list(request, {});
       if (result !== undefined) {
         process.stdout.write(JSON.stringify(result, null, 2) + '\n');
       }
@@ -85,7 +98,11 @@ export function metricVersionsCommand(): Command {
     .option('--message <value>', 'message (required)')
     .option(
       '--content <json>',
-      'Metric definition snapshot accepted by POST /v1/metrics/{metric_id}/versions.\nFive fields are optional and fall back to server-side defaults when omitted:\n- `description` → `""`\n- `return_type` → `"float"`\n- `enabled_in_prod` → `true` for HUMAN metrics, `false` otherwise\n- `sampling_percentage` → `10`\n- `filters` → `{ "filterArray": [] }` (required)',
+      'Metric definition snapshot for a new metric version.\nFive fields are optional and fall back to server-side defaults when omitted:\n- `description` → `""`\n- `return_type` → `"float"`\n- `enabled_in_prod` → `true` for HUMAN metrics, `false` otherwise\n- `sampling_percentage` → `10`\n- `filters` → `{ "filterArray": [] }` (required)',
+    )
+    .option(
+      '--project-id <value>',
+      'The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.',
     )
     .option('--deploy-immediately', 'deploy_immediately')
     .option('--no-deploy-immediately', 'deploy_immediately')
@@ -103,6 +120,7 @@ export function metricVersionsCommand(): Command {
     )
     .action(async (opts: Record<string, unknown>, command: Command) => {
       const FIELD_FLAG_PAIRS = [
+        ['--project-id', 'projectId'],
         ['--metric-id', 'metricId'],
         ['--message', 'message'],
         ['--content', 'content'],
@@ -112,6 +130,10 @@ export function metricVersionsCommand(): Command {
       const FILE_SCHEMA_JSON = `{
   "type": "object",
   "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key."
+    },
     "metric_id": {
       "type": "string",
       "description": "The unique identifier of the metric to version"
@@ -353,7 +375,7 @@ export function metricVersionsCommand(): Command {
         "criteria"
       ],
       "additionalProperties": false,
-      "description": "Metric definition snapshot accepted by POST /v1/metrics/{metric_id}/versions.\\nFive fields are optional and fall back to server-side defaults when omitted:\\n- \`description\` → \`\\"\\"\`\\n- \`return_type\` → \`\\"float\\"\`\\n- \`enabled_in_prod\` → \`true\` for HUMAN metrics, \`false\` otherwise\\n- \`sampling_percentage\` → \`10\`\\n- \`filters\` → \`{ \\"filterArray\\": [] }\`"
+      "description": "Metric definition snapshot for a new metric version.\\nFive fields are optional and fall back to server-side defaults when omitted:\\n- \`description\` → \`\\"\\"\`\\n- \`return_type\` → \`\\"float\\"\`\\n- \`enabled_in_prod\` → \`true\` for HUMAN metrics, \`false\` otherwise\\n- \`sampling_percentage\` → \`10\`\\n- \`filters\` → \`{ \\"filterArray\\": [] }\`"
     },
     "deploy_immediately": {
       "type": "boolean"
@@ -367,6 +389,7 @@ export function metricVersionsCommand(): Command {
   "additionalProperties": false
 }`;
       const KEBAB_TO_SPEC = {
+        'project-id': 'project_id',
         'metric-id': 'metric_id',
         message: 'message',
         content: 'content',
@@ -394,6 +417,7 @@ export function metricVersionsCommand(): Command {
           ['--content', 'content'],
         ]);
         request = {
+          ...(opts.projectId !== undefined && { project_id: opts.projectId }),
           metric_id: opts.metricId,
           message: opts.message,
           content: parseJson(opts.content),
@@ -402,7 +426,7 @@ export function metricVersionsCommand(): Command {
           }),
         } as Parameters<typeof client.metricVersions.create>[0];
       }
-      const result = await client.metricVersions.create(request);
+      const result = await client.metricVersions.create(request, {});
       if (result !== undefined) {
         process.stdout.write(JSON.stringify(result, null, 2) + '\n');
       }
@@ -413,6 +437,10 @@ export function metricVersionsCommand(): Command {
     .description('Deploy a specific metric version')
     .option('--metric-id <value>', 'The unique identifier of the metric (required)')
     .option('--version-name <value>', 'The name of the version to deploy (required)')
+    .option(
+      '--project-id <value>',
+      'The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key.',
+    )
     .option(
       '--show-file-schema',
       'Print the JSON Schema for the request body (the shape --filename accepts) and exit. Cannot be combined with other command-specific flags.',
@@ -427,12 +455,17 @@ export function metricVersionsCommand(): Command {
     )
     .action(async (opts: Record<string, unknown>, command: Command) => {
       const FIELD_FLAG_PAIRS = [
+        ['--project-id', 'projectId'],
         ['--metric-id', 'metricId'],
         ['--version-name', 'versionName'],
       ] as const;
       const FILE_SCHEMA_JSON = `{
   "type": "object",
   "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "The unique identifier of the project that owns the metric. Omitting it is deprecated, and it becomes required in the next major version. Pass it with a data plane API key."
+    },
     "metric_id": {
       "type": "string",
       "description": "The unique identifier of the metric"
@@ -449,6 +482,7 @@ export function metricVersionsCommand(): Command {
   "additionalProperties": false
 }`;
       const KEBAB_TO_SPEC = {
+        'project-id': 'project_id',
         'metric-id': 'metric_id',
         'version-name': 'version_name',
       } as const;
@@ -473,11 +507,12 @@ export function metricVersionsCommand(): Command {
           ['--version-name', 'versionName'],
         ]);
         request = {
+          ...(opts.projectId !== undefined && { project_id: opts.projectId }),
           metric_id: opts.metricId,
           version_name: opts.versionName,
         } as Parameters<typeof client.metricVersions.deploy>[0];
       }
-      const result = await client.metricVersions.deploy(request);
+      const result = await client.metricVersions.deploy(request, {});
       if (result !== undefined) {
         process.stdout.write(JSON.stringify(result, null, 2) + '\n');
       }
