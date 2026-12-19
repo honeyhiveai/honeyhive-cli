@@ -1,5 +1,16 @@
 # CLI Changelog
 
+## [1.12.1] - 2026-12-19
+
+### Fixes & Improvements
+- When a command that needs a project runs without one, the error now reads `Missing --project-id: pass --project-id (or set project_id in the --filename file), and provide --data-plane-api-key or set the HH_DATA_PLANE_API_KEY environment variable`. It used to ask for a classic API key.
+- `--verbose` output now prints the `Classic API key:` line only when a classic API key is configured.
+- Help text now lists `--data-plane-api-key` and `--ingestion-api-key` before the deprecated classic key options.
+
+### Compatibility & Deprecations
+- `--project-api-key` (and `HH_PROJECT_API_KEY`) is deprecated. Use `--data-plane-api-key` / `HH_DATA_PLANE_API_KEY` and `--ingestion-api-key` / `HH_INGESTION_API_KEY` instead. The flag still works.
+- The deprecation warning for `--api-key` now points to `--data-plane-api-key` and `--ingestion-api-key` instead of `--project-api-key`. `--api-key` will still be removed in the next major version.
+
 ## [1.12.0] - 2026-12-03
 
 ### What's New

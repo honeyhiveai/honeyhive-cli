@@ -10,8 +10,6 @@ program
   .name('honeyhive')
   .description('HoneyHive CLI')
   .version(CLI_VERSION)
-  .option('--project-api-key <key>', 'Classic API key (overrides HH_PROJECT_API_KEY env var)')
-  .option('--api-key <key>', '(Deprecated, use --project-api-key) Classic API key')
   .option(
     '--ingestion-api-key <key>',
     'Ingestion API key for sending traces and events (overrides HH_INGESTION_API_KEY env var)',
@@ -20,6 +18,13 @@ program
     '--data-plane-api-key <key>',
     'Fine-grained data plane API key (overrides HH_DATA_PLANE_API_KEY env var)',
   )
+  // Commander lists options in registration order, so the deprecated classic
+  // key options come after the typed keys that replace them.
+  .option(
+    '--project-api-key <key>',
+    '(Deprecated) Classic API key (overrides HH_PROJECT_API_KEY env var). Use --data-plane-api-key and --ingestion-api-key instead.',
+  )
+  .option('--api-key <key>', '(Deprecated) Old name of --project-api-key')
   .option('--data-plane-url <url>', 'Data plane URL (overrides HH_DATA_PLANE_URL env var)')
   .option('--base-url <url>', '(Deprecated, use --data-plane-url) Data plane URL')
   .option(

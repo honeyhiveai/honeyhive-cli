@@ -30,14 +30,16 @@ const SUPPORTED_FILE_EXTENSIONS = new Set<string>(['.json', '.jsonc', '.yaml', '
 // own flags; the decisions stay the SDK's.
 
 /**
- * Where the CLI takes each kind of data plane key from, and where in the app a
+ * Where the CLI takes each typed data plane key from, and where in the app a
  * missing or wrong key of that kind is created, when the kind has a sentence
  * worth adding.
  */
 const DATA_PLANE_KEY_SOURCES: Readonly<
-  Record<DataPlaneApiKeyKind, { noun: string; flag: string; envVar: string; remedy?: string }>
+  Record<
+    Exclude<DataPlaneApiKeyKind, 'project'>,
+    { noun: string; flag: string; envVar: string; remedy?: string }
+  >
 > = {
-  project: { noun: 'classic API key', flag: '--project-api-key', envVar: 'HH_PROJECT_API_KEY' },
   ingestion: {
     noun: 'ingestion API key',
     flag: '--ingestion-api-key',
@@ -51,6 +53,13 @@ const DATA_PLANE_KEY_SOURCES: Readonly<
       'Create one in the HoneyHive app under project, workspace, or organization Settings → API keys, on the Data Plane tab.',
   },
 };
+
+// The SDK refuses a call for the `project` kind only when a command runs
+// without a project ID. The data plane key serves that command once it has one.
+// `--filename` takes no other flags, so a call that reads its request from a
+// file takes the project ID from the file instead of from `--project-id`.
+const MISSING_PROJECT_ID_MESSAGE =
+  'Missing --project-id: pass --project-id (or set project_id in the --filename file), and provide --data-plane-api-key or set the HH_DATA_PLANE_API_KEY environment variable';
 
 const CONTROL_PLANE_KEY_FLAG = '--control-plane-api-key';
 const CONTROL_PLANE_KEY_ENV_VAR = 'HH_CONTROL_PLANE_API_KEY';
@@ -68,7 +77,9 @@ const CONTROL_PLANE_KEY_REMEDY =
  */
 export function describeMissingApiKey(error: unknown): string | undefined {
   if (error instanceof DataPlaneMissingApiKeyError) {
-    const { noun, flag, envVar, remedy } = DATA_PLANE_KEY_SOURCES[error.keyKind];
+    const { keyKind } = error;
+    if (keyKind === 'project') return MISSING_PROJECT_ID_MESSAGE;
+    const { noun, flag, envVar, remedy } = DATA_PLANE_KEY_SOURCES[keyKind];
     // The sentence only takes a full stop when a remedy follows it, so a kind
     // with nothing more to add keeps the message it has always had.
     const remedySentence = remedy === undefined ? '' : `. ${remedy}`;
@@ -136,7 +147,7 @@ export function createDataPlaneClient(command: Command): DataPlaneClient {
   // wordings aligned; the Use clause only appears in hand-written warnings.
   if (globalOpts.apiKey !== undefined) {
     console.warn(
-      'Warning: option "--api-key" is deprecated and will be removed in the next major version. Use "--project-api-key" instead.',
+      'Warning: option "--api-key" is deprecated and will be removed in the next major version. Use "--data-plane-api-key" and "--ingestion-api-key" instead.',
     );
   }
   if (globalOpts.baseUrl !== undefined) {

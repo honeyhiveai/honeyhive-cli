@@ -26,7 +26,7 @@ The install script downloads the linux-x64 or linux-arm64 binary from the corres
 
 <!-- install-script-start -->
 ```sh
-curl -fsSL https://github.com/honeyhiveai/honeyhive-cli/releases/download/v1.12.0/install.sh | sh
+curl -fsSL https://github.com/honeyhiveai/honeyhive-cli/releases/download/v1.12.1/install.sh | sh
 ```
 <!-- install-script-end -->
 
@@ -42,14 +42,14 @@ Both HoneyHive APIs authenticate requests using an API key sent as a Bearer toke
 | --- | --- | --- | --- |
 | Data plane fine-grained (`hh_fgdp_`) | `HH_DATA_PLANE_API_KEY` | `--data-plane-api-key` | Data plane commands on a project-scoped route (`/v1/projects/{project_id}/...`). On a command with legacy and scoped routes, passing `--project-id` selects the scoped route |
 | Ingestion (`hh_ingst_`) | `HH_INGESTION_API_KEY` | `--ingestion-api-key` | Creating sessions and writing events |
-| Classic project (`hh_`, or `hh_ro_` for reads) | `HH_PROJECT_API_KEY` | `--project-api-key` | Other data plane commands, and ingestion when no ingestion key is set |
+| Classic (deprecated) | `HH_PROJECT_API_KEY` (alias `HH_API_KEY`) | `--project-api-key` (alias `--api-key`) | Deprecated classic API key. Use the data plane and ingestion keys instead. |
 | Control plane fine-grained (`hh_fgcp_`) | `HH_CONTROL_PLANE_API_KEY` | `--control-plane-api-key` | Control plane commands: `orgs`, `org-members`, `org-templates`, `roles`, `usage`, `virtual-dataplanes`, `workspaces`, `workspace-members`, `workspace-templates`, `projects`, `project-members`, `alerts` |
 
 Configure the credentials needed by the commands you run. See [API Keys](https://docs.honeyhive.ai/v2/workspace/api-keys) to create them in the HoneyHive app.
 
 > **Compatibility:** the ingestion commands still accept a classic API key, so a shell that exports only `HH_PROJECT_API_KEY` keeps working. New setups should give ingestion its own key.
 
-The CLI checks the configured typed keys when it creates the client for a command's plane. A wrong key type or incomplete value is rejected, even if that command does not use the key, with an error naming its flag or environment variable. A command with no usable credential stops before sending a request, naming the key it needs. The classic-key option forwards its value without checking its format.
+The CLI checks the configured typed keys when it creates the client for a command's plane. A wrong key type or incomplete value is rejected, even if that command does not use the key, with an error naming its flag or environment variable. A command with no usable credential stops before sending a request, naming the key it needs.
 
 ### Data plane API key
 
@@ -63,7 +63,7 @@ honeyhive charts list --project-id "$PROJECT_ID"
 
 Copy the project ID and data plane URL from **Settings > Project > API Keys > Data Plane**. Set `HH_DATA_PLANE_URL` if the URL differs from the default. You can also pass the key with `honeyhive --data-plane-api-key "$MY_DATA_PLANE_KEY" charts list --project-id "$PROJECT_ID"`.
 
-For commands with both legacy and scoped routes, `--project-id` selects the scoped route and data plane key. Without it, the command selects the legacy route and classic key, even if a data plane key is configured. Omitting `--project-id` from such a command is deprecated. A classic key cannot substitute for a data plane key on the scoped route. See the [credential matrix](https://docs.honeyhive.ai/v2/workspace/api-keys#using-a-data-plane-key).
+For commands with both legacy and scoped routes, `--project-id` selects the scoped route and data plane key. Without it, the command selects the legacy route and classic key, even if a data plane key is configured. Omitting `--project-id` from such a command is deprecated. See the [credential matrix](https://docs.honeyhive.ai/v2/workspace/api-keys#using-a-data-plane-key).
 
 ### Evaluators
 
@@ -85,9 +85,6 @@ The CLI reads the variable automatically when the corresponding flag is not prov
 export HH_INGESTION_API_KEY=...
 honeyhive sessions create --session-name my-session
 
-export HH_PROJECT_API_KEY=...
-honeyhive datasets list
-
 export HH_DATA_PLANE_API_KEY=...
 export PROJECT_ID="your-project-id"
 honeyhive charts list --project-id "$PROJECT_ID"
@@ -102,12 +99,9 @@ Pass the key directly on the command line. **Never hard-code a key or commit one
 
 ```sh
 honeyhive --ingestion-api-key "$MY_HONEYHIVE_INGESTION_KEY" sessions create --session-name my-session
-honeyhive --project-api-key "$MY_HONEYHIVE_KEY" datasets list
 honeyhive --data-plane-api-key "$MY_DATA_PLANE_KEY" charts list --project-id "$PROJECT_ID"
 honeyhive --control-plane-api-key "$MY_HONEYHIVE_CP_KEY" projects get --project-id ...
 ```
-
-> **Deprecated aliases:** the `--api-key` flag and the `HH_API_KEY` environment variable are still accepted for the classic API key but will be removed in the next major version. The `--api-key` flag logs a deprecation warning to stderr; the `HH_API_KEY` environment variable logs one via the SDK. Migrate to `--project-api-key` / `HH_PROJECT_API_KEY`. Neither alias applies to the control plane key.
 
 ## API URLs
 
@@ -120,10 +114,10 @@ Each API has its own default and its own override. To point at a self-hosted dep
 
 ```sh
 export HH_DATA_PLANE_URL=https://honeyhive.example.com
-honeyhive datasets list
+honeyhive datasets list --project-id "$PROJECT_ID"
 
 # Or per-invocation:
-honeyhive --data-plane-url https://honeyhive.example.com datasets list
+honeyhive --data-plane-url https://honeyhive.example.com datasets list --project-id "$PROJECT_ID"
 honeyhive --control-plane-url https://cp.honeyhive.example.com projects get --project-id ...
 ```
 
@@ -140,11 +134,10 @@ honeyhive --control-plane-url https://cp.honeyhive.example.com projects get --pr
 Pass `--verbose` (or set `HH_VERBOSE=true`) to log the resolved URL for the API the command talks to, its masked API keys, and the CLI version on startup. Useful when debugging "is this hitting prod or staging?" or "did the right key get picked up?".
 
 ```sh
-honeyhive --verbose datasets list
+honeyhive --verbose datasets list --project-id "$PROJECT_ID"
 # Data plane URL: https://api.dp1.us.honeyhive.ai
-# Classic API key: hh_****XXXX
 # Ingestion API key: (none)
-# Data plane API key: (none)
+# Data plane API key: hh_fgdp_XXXXXXXXXXXXXXXXXXXXXXXX_******
 # Package: @honeyhive/cli vX.Y.Z
 
 honeyhive --verbose projects get --project-id ...
@@ -153,9 +146,9 @@ honeyhive --verbose projects get --project-id ...
 # Package: @honeyhive/cli vX.Y.Z
 ```
 
-Output is written to stderr and only fires once per invocation. An explicit `--verbose` flag matches the precedence of the other flags. Data plane commands log all three data plane credential slots, including `(none)` for unset keys. Control plane commands log only the control plane URL and key.
+Output is written to stderr and only fires once per invocation. An explicit `--verbose` flag matches the precedence of the other flags. Data plane commands log the ingestion and data plane key slots, including `(none)` for an unset key. Control plane commands log only the control plane URL and key.
 
-Keys are masked. A classic API key shows a recognized prefix and the last 4 characters. Ingestion and fine-grained keys show their prefix and key id with the secret replaced by `******`: `hh_ingst_<key id>_******`, `hh_fgdp_<key id>_******`, or `hh_fgcp_<key id>_******`. These match the masked forms shown in the HoneyHive app. A typed key with a missing or malformed key id is replaced entirely with asterisks.
+Keys are masked. Ingestion and fine-grained keys show their prefix and key id with the secret replaced by `******`: `hh_ingst_<key id>_******`, `hh_fgdp_<key id>_******`, or `hh_fgcp_<key id>_******`. These match the masked forms shown in the HoneyHive app. A typed key with a missing or malformed key id is replaced entirely with asterisks.
 
 ## Schema introspection
 
@@ -179,31 +172,41 @@ Given a `datapoint.json` file like this:
 }
 ```
 
-Create the dataset, append the datapoint, then clean up. The CLI reads `HH_PROJECT_API_KEY` from the environment (see [Authorization](#authorization)).
+Create the dataset, append the datapoint, then clean up. The CLI reads `HH_DATA_PLANE_API_KEY` from the environment (see [Authorization](#authorization)), and `PROJECT_ID` holds your project ID.
 
 ```sh
 # 1. Create the dataset and capture its ID from the response.
 DATASET_ID=$(honeyhive datasets create \
+  --project-id "$PROJECT_ID" \
   --name "qa-eval-set" \
   --description "Question/answer pairs for evaluation" \
   | jq -r '.result.insertedId')
 
 # 2. Append a datapoint from the local file, linked to the new dataset.
 honeyhive datapoints create \
+  --project-id "$PROJECT_ID" \
   --inputs "$(jq '.inputs' datapoint.json)" \
   --ground-truth "$(jq '.ground_truth' datapoint.json)" \
   --linked-datasets "[\"$DATASET_ID\"]"
 
 # 3. Later, delete the dataset.
-honeyhive datasets delete --dataset-id "$DATASET_ID"
+honeyhive datasets delete --project-id "$PROJECT_ID" --dataset-id "$DATASET_ID"
 ```
 
 ## Using a file for upload arguments
 
-Instead of passing data via command line arguments, you can also read from a file using the `--filename`/`-f` flag:
+Instead of passing data via command line arguments, you can also read from a file using the `--filename`/`-f` flag. `--filename` takes no other flags, so the file carries `project_id`, which selects the scoped route and the data plane key as `--project-id` does on the command line:
+
+```json
+{
+  "project_id": "your-project-id",
+  "inputs": { "question": "What is the capital of France?" },
+  "ground_truth": { "answer": "Paris" }
+}
+```
 
 ```sh
-honeyhive datapoints create --filename datapoint.json
+honeyhive datapoints create --filename datapoint-request.json
 ```
 
 You can get the JSON Schema for the file by running:
